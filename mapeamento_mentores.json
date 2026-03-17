@@ -1,0 +1,38 @@
+{
+  "admin1@empresa.com": [
+    {
+      "id": 1,
+      "nome": "João Silva",
+      "email": "joao.silva@empresa.com",
+      "cargo": "Narrador",
+      "funcao": "NARRADOR",
+      "departamento": "Esportes - Futebol"
+    },
+    {
+      "id": 2,
+      "nome": "Maria Souza",
+      "email": "maria.souza@empresa.com",
+      "cargo": "Comentarista",
+      "funcao": "COMENTARISTA_JORNALISTA",
+      "departamento": "Esportes - Multimodalidades"
+    }
+  ],
+  "admin2@empresa.com": [
+    {
+      "id": 3,
+      "nome": "Carlos Roberto",
+      "email": "carlos.roberto@empresa.com",
+      "cargo": "Narrador",
+      "funcao": "NARRADOR",
+      "departamento": "Esportes - Futebol"
+    },
+    {
+      "id": 4,
+      "nome": "Ana Clara",
+      "email": "ana.clara@empresa.com",
+      "cargo": "Comentarista",
+      "funcao": "COMENTARISTA_EX_ATLETA",
+      "departamento": "Esportes - Multimodalidades"
+    }
+  ]
+}

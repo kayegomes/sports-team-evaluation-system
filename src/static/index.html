@@ -1,0 +1,412 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de AvaliaÃ§Ã£o - Empresa</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="faviconn.ico" type="image/x-icon">
+</head>
+
+<body>
+    <!-- Modal de Login -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content login-modal">
+            <div class="login-header">
+                <img src="logo-Empresa.jpg" alt="Empresa" class="login-logo">
+                <h2>Sistema de AvaliaÃ§Ã£o</h2>
+                <p>Entre com seu email corporativo</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="emailLogin">Email Corporativo</label>
+                    <input type="email" id="loginEmail" placeholder="seu.email@empresa.com" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <img src="logo-Empresa.jpg" alt="Empresa" class="logo">
+                <h1>Sistema de AvaliaÃ§Ã£o Elenco TransmissÃµes Esportivas</h1>
+            </div>
+            <div class="user-info">
+                <span id="userEmail"></span>
+                <button id="logoutBtn" class="btn btn-secondary">Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <button class="nav-btn active" data-section="dashboard">
+            <span class="nav-icon">ðŸ“Š</span>
+            AvaliaÃ§Ã£o Final
+        </button>
+        <button class="nav-btn" data-section="nova-avaliacao">
+            <span class="nav-icon">â­</span>
+            Nova AvaliaÃ§Ã£o
+        </button>
+        <button class="nav-btn" data-section="funcionarios">
+            <span class="nav-icon">ðŸ‘¥</span>
+            FuncionÃ¡rios
+        </button>
+        <button class="nav-btn" data-section="relatorios">
+            <span class="nav-icon">ðŸ“ˆ</span>
+            Ranking
+        </button>
+        <button class="nav-btn" data-section="dossies">
+            <span class="nav-icon">ðŸ“</span>
+            HistÃ³ricos
+        </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Dashboard Section - NOVA VISUALIZAÃ‡ÃƒO -->
+        <section id="dashboard" class="section active" style="padding: 1rem;">
+            <div class="section-header" style="margin-bottom: 0.5rem;">
+
+                <h2 style="font-size: 2.0rem; margin: 0;">HistÃ³ricos e avaliaÃ§Ãµes completas</h2>
+            </div>
+
+            <div class="filters-section"
+                style="display: flex; gap: 0.5rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 0.2rem; background: #f8f9fa; padding: 0.5rem; border-radius: 8px;">
+                <div class="form-group" style="flex: 1; min-width: 100px; margin: 0;">
+                    <label for="filtroFuncaoDashboard"
+                        style="font-size: 0.75rem; margin-bottom: 0.15rem; display: block;">FunÃ§Ã£o:</label>
+                    <select id="filtroFuncaoDashboard" class="form-control"
+                        style="padding: 0.25rem; font-size: 0.8rem; height: auto;"
+                        onchange="filtrarFuncionariosPorFuncaoDashboard()">
+                        <option value="">Todos</option>
+                        <option value="NARRADOR">Narrador</option>
+                        <option value="COMENTARISTA">Comentarista</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex: 2; min-width: 150px; margin: 0;">
+                    <label for="filtroFuncionarioVis"
+                        style="font-size: 0.75rem; margin-bottom: 0.15rem; display: block;">FuncionÃ¡rio:</label>
+                    <select id="filtroFuncionarioVis" style="padding: 0.25rem; font-size: 0.8rem; height: auto;"
+                        onchange="carregarDadosFuncionario()">
+                        <option value="">Selecione um funcionÃ¡rio</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex: 1; min-width: 120px; margin: 0;">
+                    <label for="filtroCriterio"
+                        style="font-size: 0.75rem; margin-bottom: 0.15rem; display: block;">HistÃ³rico(CritÃ©rio):</label>
+                    <select id="filtroCriterio" style="padding: 0.25rem; font-size: 0.8rem; height: auto;"
+                        onchange="filtrarHistoricos()">
+                        <option value="">Todos</option>
+                        <option value="RepertÃ³rio">RepertÃ³rio</option>
+                        <option value="PrecisÃ£o">PrecisÃ£o</option>
+                        <option value="ComunicaÃ§Ã£o">ComunicaÃ§Ã£o</option>
+                        <option value="Escalabilidade">Escalabilidade</option>
+                        <option value="Comportamental">Comportamental</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="conteudoVisualizacao">
+                <div class="empty-state">
+                    <div class="empty-state-icon">ðŸ‘¤</div>
+                    <p>Selecione um funcionÃ¡rio para visualizar seus histÃ³ricos e avaliaÃ§Ãµes</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Nova AvaliaÃ§Ã£o Section -->
+        <section id="nova-avaliacao" class="section">
+            <div class="section-header">
+                <h2>Nova AvaliaÃ§Ã£o</h2>
+                <p>Criar uma nova avaliaÃ§Ã£o de funcionÃ¡rio</p>
+            </div>
+
+            <form id="avaliacaoForm" class="avaliacao-form">
+                <div class="form-card">
+                    <h3>Filtros</h3>
+
+                    <div class="form-group">
+                        <label for="filtroFuncaoAvaliacao">Filtrar por FunÃ§Ã£o</label>
+                        <select id="filtroFuncaoAvaliacao" onchange="filtrarFuncionariosPorFuncao()">
+                            <option value="">Todos</option>
+                            <option value="NARRADOR">Narrador</option>
+                            <option value="COMENTARISTA">Comentarista</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <h3>InformaÃ§Ãµes BÃ¡sicas</h3>
+
+                    <div class="form-group">
+                        <label for="funcionarioAvaliado">Quem estÃ¡ sendo avaliado?</label>
+                        <select id="funcionarioAvaliado" name="funcionario" required>
+                            <option value="">Selecione o funcionÃ¡rio</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modalidade">Modalidade</label>
+                        <select id="modalidade" name="modalidade" required>
+                            <option value="">Selecione a modalidade</option>
+                            <option value="FUTEBOL">Futebol</option>
+                            <option value="MULTIMODALIDADES">Multimodalidades</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <h3>CritÃ©rios de AvaliaÃ§Ã£o</h3>
+                    <div id="criteriosAvaliacao">
+                        <!-- CritÃ©rios serÃ£o carregados dinamicamente -->
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <h3>ComentÃ¡rios Gerais</h3>
+                    <div class="form-group">
+                        <textarea id="comentariosGerais" name="comentarios" placeholder="ObservaÃ§Ãµes e feedback geral"
+                            rows="4"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="limparFormulario()">Limpar</button>
+                    <button type="submit" class="btn btn-primary">Salvar AvaliaÃ§Ã£o</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- FuncionÃ¡rios Section -->
+        <section id="funcionarios" class="section">
+            <div class="section-header">
+                <h2>FuncionÃ¡rios</h2>
+                <p>Gerenciar funcionÃ¡rios do sistema</p>
+                <button class="btn btn-primary" onclick="abrirModalFuncionario()">
+                    <span>+</span> Novo FuncionÃ¡rio
+                </button>
+            </div>
+
+            <div id="funcionariosList" class="funcionarios-grid">
+                <!-- FuncionÃ¡rios serÃ£o carregados dinamicamente -->
+            </div>
+        </section>
+
+        <!-- Ranking Section (substitui RelatÃ³rios) -->
+        <section id="relatorios" class="section">
+            <div class="section-header">
+                <h2>Ranking</h2>
+                <p>ClassificaÃ§Ã£o dos funcionÃ¡rios por desempenho</p>
+            </div>
+
+            <!-- Filtros do Ranking -->
+            <div class="relatorio-filters">
+                <div class="form-group">
+                    <label for="filtroDepartamentoRanking">Departamento</label>
+                    <select id="filtroDepartamentoRanking">
+                        <option value="">Todos os departamentos</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filtroCargoRanking">Cargo</label>
+                    <select id="filtroCargoRanking">
+                        <option value="geral">Geral</option>
+                        <option value="narrador">Narrador</option>
+                        <option value="comentarista">Comentarista</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filtroCriterioRanking">CritÃ©rio</label>
+                    <select id="filtroCriterioRanking">
+                        <option value="">Todos os critÃ©rios</option>
+                        <option value="RepertÃ³rio">RepertÃ³rio</option>
+                        <option value="PrecisÃ£o">PrecisÃ£o</option>
+                        <option value="ComunicaÃ§Ã£o">ComunicaÃ§Ã£o</option>
+                        <option value="Escalabilidade">Escalabilidade</option>
+                        <option value="Comportamental">Comportamental</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filtroPeriodoRanking">PerÃ­odo</label>
+                    <select id="filtroPeriodoRanking">
+                        <option value="todos">Todo PerÃ­odo</option>
+                        <option value="30dias">Ãšltimos 30 dias</option>
+                        <option value="90dias">Ãšltimos 90 dias</option>
+                        <option value="1ano">Ãšltimo ano</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="carregarRanking()">Atualizar</button>
+                <button id="btnExportarRanking" class="btn btn-secondary">Exportar CSV</button>
+                <button class="btn btn-secondary btn-sm" onclick="limparFiltrosRanking()">
+                    ðŸ—‘ï¸ Limpar Filtros</button>
+            </div>
+
+            <!-- EstatÃ­sticas -->
+            <div id="estatisticas-container" class="estatisticas-section">
+                <!-- EstatÃ­sticas serÃ£o carregadas dinamicamente -->
+            </div>
+
+            <!-- Tabela de Ranking -->
+            <div class="ranking-section">
+                <h3>ClassificaÃ§Ã£o Geral</h3>
+                <div id="ranking-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">ðŸ“Š</div>
+                        <p>Selecione os filtros e clique em "Atualizar" para gerar o ranking</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GrÃ¡fico Comparativo -->
+            <div class="grafico-section">
+                <h3>Comparativo entre Modalidades</h3>
+                <div id="grafico-comparativo-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">ðŸ“ˆ</div>
+                        <p>O grÃ¡fico serÃ¡ exibido apÃ³s gerar o ranking</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HistÃ³ricos Section -->
+        <section id="dossies" class="section">
+            <div class="section-header">
+                <h2>HistÃ³ricos</h2>
+                <p>Registros detalhados dos funcionÃ¡rios</p>
+                <button class="btn btn-primary" onclick="abrirModalDossie()">
+                    <span>+</span> Novo HistÃ³rico
+                </button>
+            </div>
+
+            <div id="dossiesList" class="dossies-grid">
+                <!-- HistÃ³ricos serÃ£o carregados dinamicamente -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal FuncionÃ¡rio -->
+    <div id="funcionarioModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="funcionarioModalTitle">Novo FuncionÃ¡rio</h3>
+                <button class="modal-close" onclick="fecharModalFuncionario()">&times;</button>
+            </div>
+            <form id="funcionarioForm">
+                <div class="form-group">
+                    <label for="nomeFuncionario">Nome *</label>
+                    <input type="text" id="nomeFuncionario" name="nome" required>
+                </div>
+                <div class="form-group">
+                    <label for="cargoFuncionario">Cargo</label>
+                    <input type="text" id="cargoFuncionario" name="cargo">
+                </div>
+                <div class="form-group">
+                    <label for="funcaoFuncionario">FunÃ§Ã£o</label>
+                    <select id="funcaoFuncionario" name="funcao">
+                        <option value="">Selecione a funÃ§Ã£o</option>
+                        <option value="NARRADOR">Narrador</option>
+                        <option value="COMENTARISTA_JORNALISTA">Comentarista/Jornalista</option>
+                        <option value="COMENTARISTA_EX_ATLETA">Comentarista Ex-Atleta</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="departamentoFuncionario">Departamento</label>
+                    <input type="text" id="departamentoFuncionario" name="departamento">
+                </div>
+                <div class="form-group">
+                    <label for="emailFuncionario">Email</label>
+                    <input type="email" id="emailFuncionario" name="email">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="fecharModalFuncionario()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal HistÃ³rico -->
+    <div id="dossieModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="dossieModalTitle">Novo</h3>
+                <button class="modal-close" onclick="fecharModalDossie()">&times;</button>
+            </div>
+            <form id="dossieForm">
+                <div class="form-group">
+                    <label for="funcionarioDossie">FuncionÃ¡rio *</label>
+                    <select id="funcionarioDossie" name="funcionario" required>
+                        <option value="">Selecione o funcionÃ¡rio</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="topicoDossie">TÃ³pico *</label>
+                    <select id="topicoDossie" name="topico" required>
+                        <option value="">Selecione uma opÃ§Ã£o</option>
+                        <option value="RepertÃ³rio">RepertÃ³rio</option>
+                        <option value="PrecisÃ£o">PrecisÃ£o</option>
+                        <option value="ComunicaÃ§Ã£o">ComunicaÃ§Ã£o</option>
+                        <option value="Escalabilidade">Escalabilidade</option>
+                        <option value="Comportamental">Comportamental</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dataDossie">Data *</label>
+                    <input type="date" id="dataDossie" name="Data" required>
+                </div>
+                <div class="form-group">
+                    <label for="EventoDossie">Evento *</label>
+                    <input type="text" id="EventoDossie" name="Evento" required>
+                </div>
+                <div class="form-group">
+                    <label for="tipoDossie">Tipo de Evento *</label>
+                    <select id="tipoDossie" name="Tipo" required>
+                        <option value="">Selecione uma opÃ§Ã£o</option>
+                        <option value="Futebol">Futebol</option>
+                        <option value="Multimodalidades">Multimodalidades</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="conteudoPFDossie">Pontos fortes</label>
+                    <textarea id="conteudoPFDossie" name="conteudoPF" rows="6"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="conteudoPDDossie">Pontos a desenvolver</label>
+                    <textarea id="conteudoPDDossie" name="conteudoPD" rows="6"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="fecharModalDossie()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Detalhes HistÃ³rico -->
+    <div id="historicoDetalhesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="historicoDetalhesTitle">Detalhes do HistÃ³rico</h3>
+                <button class="modal-close" onclick="fecharModalHistoricoDetalhes()">&times;</button>
+            </div>
+            <div id="historicoDetalhesContent" style="padding: 1rem;">
+                <!-- ConteÃºdo serÃ¡ preenchido dinamicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- NotificaÃ§Ãµes -->
+    <div id="notifications" class="notifications"></div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+
+</body>
+
+</html>

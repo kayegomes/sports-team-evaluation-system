@@ -1,0 +1,694 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin â€” Sistema de AvaliaÃ§Ã£o Empresa</title>
+    <link rel="icon" href="faviconn.ico" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a1a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* ---- LOGIN OVERLAY ---- */
+        #loginOverlay {
+            position: fixed; inset: 0; z-index: 999;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a1a2e 100%);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .login-box {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 380px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+        .login-box .shield { font-size: 3rem; margin-bottom: 1rem; }
+        .login-box h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.3rem; color: #fff; }
+        .login-box p { color: #94a3b8; font-size: 0.85rem; margin-bottom: 2rem; }
+        .login-box input {
+            width: 100%; padding: 0.75rem 1rem;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px; color: #fff;
+            font-size: 0.9rem; margin-bottom: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s;
+        }
+        .login-box input:focus { outline: none; border-color: #6366f1; }
+        .login-box input::placeholder { color: #64748b; }
+        .btn-login {
+            width: 100%; padding: 0.8rem;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border: none; border-radius: 10px; color: #fff;
+            font-size: 0.95rem; font-weight: 600; cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(99,102,241,0.4); }
+        .login-error { color: #f87171; font-size: 0.8rem; margin-top: 0.5rem; display: none; }
+
+        /* ---- HEADER ---- */
+        .header {
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 0.75rem 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        .header-left { display: flex; align-items: center; gap: 0.75rem; }
+        .header-left .badge {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff; padding: 0.2rem 0.7rem; border-radius: 20px;
+            font-size: 0.7rem; font-weight: 700; letter-spacing: 1px;
+        }
+        .header h1 { font-size: 1.1rem; font-weight: 700; color: #fff; }
+        .user-pill {
+            display: flex; align-items: center; gap: 0.6rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 0.4rem 0.9rem; border-radius: 20px; font-size: 0.8rem;
+        }
+        .btn-logout {
+            background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3);
+            color: #f87171; border-radius: 8px; padding: 0.35rem 0.7rem;
+            font-size: 0.78rem; cursor: pointer; font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+        }
+        .btn-logout:hover { background: rgba(239,68,68,0.3); }
+
+        /* ---- NAV TABS ---- */
+        .nav-tabs {
+            display: flex; gap: 0.3rem; padding: 0.8rem 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            background: rgba(255,255,255,0.02);
+        }
+        .tab-btn {
+            padding: 0.5rem 1.2rem; border-radius: 8px; border: none;
+            background: transparent; color: #64748b;
+            font-size: 0.85rem; font-weight: 500; cursor: pointer;
+            font-family: 'Inter', sans-serif; transition: all 0.2s;
+        }
+        .tab-btn:hover { background: rgba(255,255,255,0.05); color: #e2e8f0; }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff; box-shadow: 0 4px 15px rgba(99,102,241,0.3);
+        }
+
+        /* ---- MAIN ---- */
+        .main { padding: 1.5rem 2rem; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+        /* ---- STATS CARDS ---- */
+        .stats-row {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem; margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px; padding: 1.2rem; text-align: center;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-card .num { font-size: 2rem; font-weight: 800; margin-bottom: 0.2rem; }
+        .stat-card .lbl { font-size: 0.75rem; color: #64748b; font-weight: 500; }
+        .stat-card.purple .num { color: #a78bfa; }
+        .stat-card.green .num { color: #34d399; }
+        .stat-card.orange .num { color: #fb923c; }
+        .stat-card.red .num { color: #f87171; }
+        .stat-card.blue .num { color: #60a5fa; }
+        .stat-card.pink .num { color: #f472b6; }
+
+        /* ---- MENTOR CARDS ---- */
+        .section-title {
+            font-size: 1rem; font-weight: 700; color: #fff;
+            margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;
+        }
+        .mentores-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1rem;
+        }
+        .mentor-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px; overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .mentor-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+        .mentor-header {
+            padding: 1rem 1.2rem;
+            background: rgba(99,102,241,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .mentor-name { font-weight: 700; font-size: 0.95rem; color: #c4b5fd; }
+        .mentor-email { font-size: 0.72rem; color: #64748b; margin-top: 0.1rem; }
+        .progress-wrap { text-align: right; }
+        .progress-pct { font-size: 1.4rem; font-weight: 800; }
+        .progress-pct.full { color: #34d399; }
+        .progress-pct.partial { color: #fb923c; }
+        .progress-pct.none { color: #f87171; }
+        .progress-lbl { font-size: 0.65rem; color: #64748b; }
+
+        .mentor-body { padding: 1rem 1.2rem; }
+        .mentor-stats { display: flex; gap: 1rem; margin-bottom: 0.8rem; }
+        .m-stat { text-align: center; flex: 1;
+            background: rgba(255,255,255,0.04); border-radius: 8px; padding: 0.5rem; }
+        .m-stat .v { font-size: 1.1rem; font-weight: 700; }
+        .m-stat .k { font-size: 0.65rem; color: #64748b; }
+
+        .toggle-btn {
+            width: 100%; background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08); color: #94a3b8;
+            border-radius: 8px; padding: 0.4rem; font-size: 0.78rem;
+            cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s;
+        }
+        .toggle-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+
+        .func-list { display: none; margin-top: 0.8rem; }
+        .func-list.open { display: block; }
+        .func-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.45rem 0.6rem; border-radius: 7px; margin-bottom: 0.35rem;
+            font-size: 0.8rem;
+        }
+        .func-item.avaliado { background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.15); }
+        .func-item.pendente { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.15); }
+        .func-item-name { font-weight: 600; }
+        .func-item-cargo { font-size: 0.7rem; color: #64748b; margin-top: 0.1rem; }
+        .func-item-badge {
+            font-size: 0.65rem; font-weight: 700; padding: 0.15rem 0.5rem;
+            border-radius: 10px;
+        }
+        .badge-ok { background: rgba(52,211,153,0.2); color: #34d399; }
+        .badge-no { background: rgba(248,113,113,0.2); color: #f87171; }
+
+        /* ---- TABLE ---- */
+        .table-toolbar {
+            display: flex; gap: 0.8rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap;
+        }
+        .filter-select, .filter-input {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px; padding: 0.5rem 0.8rem;
+            color: #e2e8f0; font-size: 0.82rem;
+            font-family: 'Inter', sans-serif;
+            min-width: 160px;
+        }
+        .filter-select option { background: #1e1e3a; }
+        .filter-input::placeholder { color: #475569; }
+
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+        .data-table th {
+            text-align: left; padding: 0.6rem 0.8rem;
+            background: rgba(255,255,255,0.04);
+            color: #64748b; font-weight: 600; font-size: 0.72rem;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .data-table td {
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            vertical-align: middle;
+        }
+        .data-table tr:hover td { background: rgba(255,255,255,0.03); }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+
+        .tag {
+            display: inline-block; padding: 0.15rem 0.55rem;
+            border-radius: 10px; font-size: 0.68rem; font-weight: 600;
+        }
+        .tag-futebol { background: rgba(52,211,153,0.15); color: #34d399; }
+        .tag-multi { background: rgba(96,165,250,0.15); color: #60a5fa; }
+        .tag-calibrada { background: rgba(251,146,60,0.15); color: #fb923c; }
+
+        .table-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px; overflow: hidden;
+        }
+        .table-header {
+            padding: 0.8rem 1.2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .table-title { font-weight: 700; font-size: 0.9rem; }
+        .total-badge {
+            background: rgba(99,102,241,0.2); color: #a78bfa;
+            padding: 0.2rem 0.6rem; border-radius: 10px; font-size: 0.72rem; font-weight: 600;
+        }
+        .scroll-table { overflow-x: auto; max-height: 560px; overflow-y: auto; }
+
+        .loading { text-align: center; padding: 3rem; color: #64748b; }
+        .spinner-sm {
+            display: inline-block; width: 20px; height: 20px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-top-color: #6366f1; border-radius: 50%;
+            animation: spin 0.8s linear infinite; margin-right: 0.5rem;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .empty-msg { text-align: center; padding: 2rem; color: #475569; font-size: 0.85rem; }
+
+        /* rating stars */
+        .stars { color: #fbbf24; letter-spacing: 1px; }
+
+        .nota-pill {
+            display: inline-block; width: 32px; height: 32px;
+            border-radius: 50%; background: rgba(99,102,241,0.2);
+            color: #a78bfa; font-weight: 700; font-size: 0.8rem;
+            line-height: 32px; text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== LOGIN OVERLAY ===== -->
+<div id="loginOverlay">
+    <div class="login-box">
+        <div class="shield">ðŸ›¡ï¸</div>
+        <h1>Painel Administrativo</h1>
+        <p>Acesso restrito â€” use sua credencial de administrador</p>
+        <input type="email" id="adminEmail" placeholder="admin@empresa.com" autocomplete="email">
+        <button class="btn-login" onclick="fazerLogin()">Entrar como Admin</button>
+        <div class="login-error" id="loginError">Email ou acesso invÃ¡lido.</div>
+    </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app" style="display:none;">
+    <header class="header">
+        <div class="header-left">
+            <span class="badge">ADMIN</span>
+            <h1>Painel de Controle â€” Sistema de AvaliaÃ§Ã£o</h1>
+        </div>
+        <div class="user-pill">
+            <span id="headerEmail" style="color:#a78bfa;"></span>
+            <button class="btn-logout" onclick="fazerLogout()">Sair</button>
+        </div>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="showTab('overview', this)">ðŸ“Š VisÃ£o Geral</button>
+        <button class="tab-btn" onclick="showTab('avaliacoes', this)">â­ AvaliaÃ§Ãµes</button>
+        <button class="tab-btn" onclick="showTab('historicos', this)">ðŸ“ HistÃ³ricos</button>
+    </div>
+
+    <main class="main">
+
+        <!-- ===== TAB: VISÃƒO GERAL ===== -->
+        <div id="tab-overview" class="tab-content active">
+            <div id="statsRow" class="stats-row">
+                <div class="loading"><span class="spinner-sm"></span></div>
+            </div>
+            <p class="section-title">ðŸ‘¤ Mentores & Equipes</p>
+            <div id="mentoresGrid" class="mentores-grid">
+                <div class="loading"><span class="spinner-sm"></span> Carregando...</div>
+            </div>
+        </div>
+
+        <!-- ===== TAB: AVALIAÃ‡Ã•ES ===== -->
+        <div id="tab-avaliacoes" class="tab-content">
+            <div class="table-toolbar">
+                <select class="filter-select" id="filterMentor" onchange="carregarAvaliacoes()">
+                    <option value="">Todos os mentores</option>
+                </select>
+                <select class="filter-select" id="filterModalidade" onchange="carregarAvaliacoes()">
+                    <option value="">Todas as modalidades</option>
+                    <option value="futebol">Futebol</option>
+                    <option value="multimodalidades">Multimodalidades</option>
+                </select>
+            </div>
+            <div class="table-card">
+                <div class="table-header">
+                    <span class="table-title">AvaliaÃ§Ãµes Registradas</span>
+                    <span class="total-badge" id="totalAvaliacoes">â€”</span>
+                </div>
+                <div class="scroll-table">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>FuncionÃ¡rio</th>
+                                <th>Cargo</th>
+                                <th>Mentor (Avaliador)</th>
+                                <th>Modalidade</th>
+                                <th>MÃ©dia</th>
+                                <th>Data</th>
+                            </tr>
+                        </thead>
+                        <tbody id="avaliacoesBody">
+                            <tr><td colspan="6" class="loading"><span class="spinner-sm"></span> Carregando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TAB: HISTÃ“RICOS ===== -->
+        <div id="tab-historicos" class="tab-content">
+            <div class="table-toolbar">
+                <select class="filter-select" id="filterMentorDossie" onchange="carregarDossies()">
+                    <option value="">Todos os mentores</option>
+                </select>
+            </div>
+            <div class="table-card">
+                <div class="table-header">
+                    <span class="table-title">HistÃ³ricos Registrados</span>
+                    <span class="total-badge" id="totalDossies">â€”</span>
+                </div>
+                <div class="scroll-table">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>FuncionÃ¡rio</th>
+                                <th>Topico</th>
+                                <th>Criado por</th>
+                                <th>Evento</th>
+                                <th>Tipo</th>
+                                <th>Data</th>
+                                <th>Pontos Fortes</th>
+                                <th>A Desenvolver</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dossiesBody">
+                            <tr><td colspan="8" class="loading"><span class="spinner-sm"></span> Carregando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    const API = '/api';
+    let overviewData = null;
+
+    // ===== AUTH =====
+    async function fazerLogin() {
+        const email = document.getElementById('adminEmail').value.trim().toLowerCase();
+        const err = document.getElementById('loginError');
+        err.style.display = 'none';
+
+        try {
+            const res = await fetch(`${API}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ email })
+            });
+            const data = await res.json();
+
+            if (data.success && data.user?.is_admin) {
+                document.getElementById('headerEmail').textContent = email;
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('app').style.display = 'block';
+                inicializar();
+            } else {
+                err.textContent = data.message || 'Acesso negado. Use admin@empresa.com.';
+                err.style.display = 'block';
+            }
+        } catch (e) {
+            err.textContent = 'Erro de conexÃ£o com o servidor.';
+            err.style.display = 'block';
+        }
+    }
+
+    async function fazerLogout() {
+        await fetch(`${API}/auth/logout`, { method: 'POST', credentials: 'include' });
+        location.reload();
+    }
+
+    document.getElementById('adminEmail').addEventListener('keyup', e => {
+        if (e.key === 'Enter') fazerLogin();
+    });
+
+    // Verificar sessÃ£o ao carregar
+    (async () => {
+        const res = await fetch(`${API}/auth/check`, { credentials: 'include' });
+        const data = await res.json();
+        if (data.authenticated && data.user?.is_admin) {
+            document.getElementById('headerEmail').textContent = data.user.email;
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('app').style.display = 'block';
+            inicializar();
+        }
+    })();
+
+    // ===== TABS =====
+    function showTab(name, btn) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + name).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    // ===== INIT =====
+    async function inicializar() {
+        await carregarOverview();
+        await carregarAvaliacoes();
+        await carregarDossies();
+    }
+
+    // ===== OVERVIEW =====
+    async function carregarOverview() {
+        try {
+            const res = await fetch(`${API}/admin/overview`, { credentials: 'include' });
+            const data = await res.json();
+            if (!data.success) return;
+            overviewData = data;
+
+            renderStats(data.estatisticas_globais);
+            renderMentores(data.mentores);
+            popularFiltrosMentores(data.mentores);
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    function renderStats(est) {
+        const pct = est.total_funcionarios > 0
+            ? Math.round((est.funcionarios_avaliados / est.total_funcionarios) * 100) : 0;
+
+        document.getElementById('statsRow').innerHTML = `
+            <div class="stat-card purple">
+                <div class="num">${est.total_mentores}</div>
+                <div class="lbl">ðŸŽ¤ Mentores</div>
+            </div>
+            <div class="stat-card blue">
+                <div class="num">${est.total_funcionarios}</div>
+                <div class="lbl">ðŸ‘¥ FuncionÃ¡rios</div>
+            </div>
+            <div class="stat-card green">
+                <div class="num">${est.funcionarios_avaliados}</div>
+                <div class="lbl">âœ… JÃ¡ Avaliados</div>
+            </div>
+            <div class="stat-card red">
+                <div class="num">${est.funcionarios_pendentes}</div>
+                <div class="lbl">â³ Pendentes</div>
+            </div>
+            <div class="stat-card orange">
+                <div class="num">${est.total_avaliacoes}</div>
+                <div class="lbl">ðŸ“‹ AvaliaÃ§Ãµes</div>
+            </div>
+            <div class="stat-card pink">
+                <div class="num">${est.total_dossies}</div>
+                <div class="lbl">ðŸ“ HistÃ³ricos</div>
+            </div>
+        `;
+    }
+
+    function renderMentores(mentores) {
+        const grid = document.getElementById('mentoresGrid');
+        if (!mentores.length) {
+            grid.innerHTML = '<div class="empty-msg">Nenhum mentor encontrado.</div>';
+            return;
+        }
+
+        grid.innerHTML = mentores.map((m, idx) => {
+            const pct = m.total_funcionarios > 0
+                ? Math.round((m.total_avaliados / m.total_funcionarios) * 100) : 0;
+            const cls = pct === 100 ? 'full' : pct > 0 ? 'partial' : 'none';
+
+            const avItems = m.avaliados.map(f => `
+                <div class="func-item avaliado">
+                    <div>
+                        <div class="func-item-name">${f.nome}</div>
+                        <div class="func-item-cargo">${f.cargo} Â· ${f.total_avaliacoes} av. Â· ${f.total_dossies} hist.</div>
+                    </div>
+                    <span class="func-item-badge badge-ok">âœ“ Avaliado</span>
+                </div>`).join('');
+
+            const pendItems = m.pendentes.map(f => `
+                <div class="func-item pendente">
+                    <div>
+                        <div class="func-item-name">${f.nome}</div>
+                        <div class="func-item-cargo">${f.cargo} Â· ${f.total_avaliacoes} av. de outros Â· ${f.total_dossies} hist.</div>
+                    </div>
+                    <span class="func-item-badge badge-no">â³ Pendente</span>
+                </div>`).join('');
+
+            return `
+            <div class="mentor-card">
+                <div class="mentor-header">
+                    <div>
+                        <div class="mentor-name">${m.nome_exibicao}</div>
+                        <div class="mentor-email">${m.email}</div>
+                    </div>
+                    <div class="progress-wrap">
+                        <div class="progress-pct ${cls}">${pct}%</div>
+                        <div class="progress-lbl">concluÃ­do</div>
+                    </div>
+                </div>
+                <div class="mentor-body">
+                    <div class="mentor-stats">
+                        <div class="m-stat">
+                            <div class="v">${m.total_funcionarios}</div>
+                            <div class="k">Total</div>
+                        </div>
+                        <div class="m-stat">
+                            <div class="v" style="color:#34d399">${m.total_avaliados}</div>
+                            <div class="k">Avaliados</div>
+                        </div>
+                        <div class="m-stat">
+                            <div class="v" style="color:#f87171">${m.total_pendentes}</div>
+                            <div class="k">Pendentes</div>
+                        </div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleLista(${idx})">
+                        Ver detalhes â–¾
+                    </button>
+                    <div class="func-list" id="lista-${idx}">
+                        ${avItems}
+                        ${pendItems}
+                        ${!avItems && !pendItems ? '<div class="empty-msg">Sem funcionÃ¡rios mapeados.</div>' : ''}
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function toggleLista(idx) {
+        const el = document.getElementById('lista-' + idx);
+        const btn = el.previousElementSibling;
+        el.classList.toggle('open');
+        btn.textContent = el.classList.contains('open') ? 'Fechar â–´' : 'Ver detalhes â–¾';
+    }
+
+    function popularFiltrosMentores(mentores) {
+        const opts = mentores.map(m =>
+            `<option value="${m.email}">${m.nome_exibicao} (${m.email})</option>`
+        ).join('');
+        document.getElementById('filterMentor').innerHTML =
+            '<option value="">Todos os mentores</option>' + opts;
+        document.getElementById('filterMentorDossie').innerHTML =
+            '<option value="">Todos os mentores</option>' + opts;
+    }
+
+    // ===== AVALIAÃ‡Ã•ES =====
+    async function carregarAvaliacoes() {
+        const mentor = document.getElementById('filterMentor').value;
+        const modalidade = document.getElementById('filterModalidade').value;
+        let url = `${API}/admin/avaliacoes?`;
+        if (mentor) url += `mentor=${encodeURIComponent(mentor)}&`;
+        if (modalidade) url += `modalidade=${encodeURIComponent(modalidade)}&`;
+
+        const body = document.getElementById('avaliacoesBody');
+        body.innerHTML = '<tr><td colspan="6" class="loading"><span class="spinner-sm"></span> Carregando...</td></tr>';
+
+        try {
+            const res = await fetch(url, { credentials: 'include' });
+            const data = await res.json();
+            document.getElementById('totalAvaliacoes').textContent = (data.total || 0) + ' registros';
+
+            if (!data.avaliacoes?.length) {
+                body.innerHTML = '<tr><td colspan="6" class="empty-msg">Nenhuma avaliaÃ§Ã£o encontrada.</td></tr>';
+                return;
+            }
+
+            body.innerHTML = data.avaliacoes.map(av => {
+                const mod = (av.modalidade || '').toLowerCase();
+                const tagCls = mod.includes('futebol') ? 'tag-futebol'
+                    : mod.includes('multi') ? 'tag-multi' : 'tag-calibrada';
+                const notaHtml = `<span class="nota-pill">${parseFloat(av.pontuacao_geral || 0).toFixed(1)}</span>`;
+                const data_fmt = av.data_avaliacao
+                    ? new Date(av.data_avaliacao).toLocaleDateString('pt-BR') : 'â€”';
+                const mentorExib = av.email_avaliador?.split('@')[0].replace('.', ' ') || 'â€”';
+
+                return `<tr>
+                    <td><strong>${av.funcionario_nome}</strong></td>
+                    <td style="color:#94a3b8">${av.funcionario_cargo || 'â€”'}</td>
+                    <td style="color:#c4b5fd">${mentorExib}</td>
+                    <td><span class="tag ${tagCls}">${av.modalidade}</span></td>
+                    <td>${notaHtml}</td>
+                    <td style="color:#64748b">${data_fmt}</td>
+                </tr>`;
+            }).join('');
+        } catch (e) {
+            body.innerHTML = '<tr><td colspan="6" class="empty-msg">Erro ao carregar.</td></tr>';
+        }
+    }
+
+    // ===== HISTÃ“RICOS =====
+    async function carregarDossies() {
+        const mentor = document.getElementById('filterMentorDossie').value;
+        let url = `${API}/admin/dossies?`;
+        if (mentor) url += `mentor=${encodeURIComponent(mentor)}&`;
+
+        const body = document.getElementById('dossiesBody');
+        body.innerHTML = '<tr><td colspan="8" class="loading"><span class="spinner-sm"></span> Carregando...</td></tr>';
+
+        try {
+            const res = await fetch(url, { credentials: 'include' });
+            const data = await res.json();
+            document.getElementById('totalDossies').textContent = (data.total || 0) + ' registros';
+
+            if (!data.dossies?.length) {
+                body.innerHTML = '<tr><td colspan="8" class="empty-msg">Nenhum histÃ³rico encontrado.</td></tr>';
+                return;
+            }
+
+            body.innerHTML = data.dossies.map(d => {
+                const dt = d.data_evento
+                    ? new Date(d.data_evento).toLocaleDateString('pt-BR') : 'â€”';
+                const pf = d.pontos_fortes
+                    ? d.pontos_fortes.substring(0, 80) + (d.pontos_fortes.length > 80 ? 'â€¦' : '') : 'â€”';
+                const pd = d.pontos_desenvolver
+                    ? d.pontos_desenvolver.substring(0, 80) + (d.pontos_desenvolver.length > 80 ? 'â€¦' : '') : 'â€”';
+                const mentorNome = d.email_mentor ? d.email_mentor.split('@')[0].replace('.', ' ') : 'â€”';
+
+                return `<tr>
+                    <td><strong>${d.funcionario_nome}</strong></td>
+                    <td><span class="tag tag-multi">${d.topico || 'â€”'}</span></td>
+                    <td style="color:#c4b5fd; text-transform: capitalize;">${mentorNome}</td>
+                    <td style="color:#e2e8f0">${d.evento || 'â€”'}</td>
+                    <td style="color:#94a3b8">${d.tipo_evento || 'â€”'}</td>
+                    <td style="color:#64748b">${dt}</td>
+                    <td style="color:#34d399; font-size:0.75rem">${pf}</td>
+                    <td style="color:#f87171; font-size:0.75rem">${pd}</td>
+                </tr>`;
+            }).join('');
+        } catch (e) {
+            body.innerHTML = '<tr><td colspan="8" class="empty-msg">Erro ao carregar.</td></tr>';
+        }
+    }
+</script>
+</body>
+</html>
+
